@@ -1,0 +1,27 @@
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+# Floor is py310 for broad compatibility even though the Docker image ships
+# py311 — keeps `datetime.now(timezone.utc)` instead of the 3.11-only
+# `datetime.UTC` alias, and the codebase runs unmodified on either.
+target-version = "py310"
+exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+# E501: line length handled by formatter, not worth failing CI over.
+# B008: `Depends(...)` in a default argument is the standard, required
+#       FastAPI dependency-injection pattern, not the mutable-default-arg
+#       footgun this rule targets.
+# UP042: keep `class X(str, Enum)` — broader compatibility (incl. pydantic
+#        v2 `use_enum_values`) than `enum.StrEnum` (py3.11+ only).
+ignore = ["E501", "B008", "UP042"]
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+disallow_untyped_defs = false
